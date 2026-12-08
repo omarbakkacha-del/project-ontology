@@ -1,6 +1,6 @@
 # IVV investment graph
 
-We study the fund: iShares Core S&P 500 ETF (IVV) https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf using its holdings snapshot as of **31 December 2025**, filed on 25 February 2026. The snapshot records all 507 positions. Our analysis focuses on **Apple (AAPL), Microsoft (MSFT), and NVIDIA (NVDA)**. For these three positions we also have daily market data for 250 trading days in 2025.
+We study the fund: iShares Core S&P 500 ETF (IVV) https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf , using its holdings snapshot as of **31 December 2025**, filed on 25 February 2026. The snapshot records all 507 positions. Our analysis focuses on **Apple (AAPL), Microsoft (MSFT), and NVIDIA (NVDA)**. For these three positions we also have daily market data for 250 trading days in 2025.
 
 We use one ontology and three taxonomies to describe the holdings and observations. A data functor populates the knowledge graph from the source files. Each agent queries its own view of the graph. The risk agent estimates factor exposures, and the trading agent simulates purchases for a given budget.
 
