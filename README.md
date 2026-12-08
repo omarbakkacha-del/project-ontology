@@ -15,7 +15,7 @@ The ontology has 29 objects and 54 generating arrows. The three taxonomies encod
 - **Macro indicators** — US10YearTreasuryYield, InterestRateIndicator, MacroIndicatorKind.
 - **Portfolio, observations, and values** — Fund, Company, HoldingsSnapshot, Position, CoveredPosition, PriceObservation, StockReturnObservation, FactorObservation, RiskFreeObservation, YieldObservation, Date, Number, Text.
 
-The full description of the ontology is in [Ontology structure](docs/IVV-2025-ontology-graph.png) and [Ontology code](ivv_graph/schema/ontology.py)
+The full description of the ontology and the taxonomy is in [Ontology explained](docs/IVV-2025-ontology.pdf) or [Ontology structure](docs/IVV-2025-ontology-graph.png) 
 
 ## From files to graph
 
@@ -45,7 +45,7 @@ $$
 **Trading.** Its view contains the three holdings, their IVV weights, and snapshot prices. For budget $B$, the basket weight $u_i=w_i/\sum_j w_j$ gives each stock a target of $Bu_i$ dollars. Reference price $p_i$ is filed USD position value divided by shares held. The simulation buys $q_i=\lfloor Bu_i/p_i\rfloor$ whole shares at zero fees. Each allocation costs $q_i p_i$, total invested is $\sum_i q_i p_i$, and the remaining budget stays in cash.
 
 
-## Optional LLM explanations
+## LLM explanations
 
 **Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose a provider API key in **Model settings**.
 
