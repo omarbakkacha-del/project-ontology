@@ -4,6 +4,8 @@ We study the iShares Core S&P 500 ETF (IVV) https://www.ishares.com/us/products/
 
 We use one ontology and three taxonomies to describe the holdings and observations. A data functor populates the knowledge graph from the source files. Each agent queries its own view of the graph. The risk agent estimates factor exposures, and the trading agent simulates purchases for a given budget.
 
+The app is usable: https://project-ontology-hope.streamlit.app/
+
 ## Ontology and taxonomies
 
 The ontology has 29 objects and 54 generating arrows. The three taxonomies encode subtype inclusions.
@@ -12,6 +14,8 @@ The ontology has 29 objects and 54 generating arrows. The three taxonomies encod
 - **Risk factors** — MarketExcessFactor, SizeFactor, ValueFactor, EquityRiskFactor, RiskFactor.
 - **Macro indicators** — US10YearTreasuryYield, InterestRateIndicator, MacroIndicatorKind.
 - **Portfolio, observations, and values** — Fund, Company, HoldingsSnapshot, Position, CoveredPosition, PriceObservation, StockReturnObservation, FactorObservation, RiskFreeObservation, YieldObservation, Date, Number, Text.
+
+see IVV-2025-ontology-graph.png
 
 ## From files to graph
 
@@ -40,21 +44,13 @@ $$
 
 **Trading.** Its view contains the three holdings, their IVV weights, and snapshot prices. For budget $B$, the basket weight $u_i=w_i/\sum_j w_j$ gives each stock a target of $Bu_i$ dollars. Reference price $p_i$ is filed USD position value divided by shares held. The simulation buys $q_i=\lfloor Bu_i/p_i\rfloor$ whole shares at zero fees. Each allocation costs $q_i p_i$, total invested is $\sum_i q_i p_i$, and the remaining budget stays in cash.
 
-In the app, **Ontology → Highlight projection → Risk or Trading** shows each agent’s view. Click an object for records or an arrow for input/output pairs. [Full ontology PDF](docs/IVV-2025-ontology.pdf)
 
 ## Optional LLM explanations
 
-**Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose  a provider API key in **Model settings**. Codex assisted with implementation and testing.
+**Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose a provider API key in **Model settings**.
 
-## Run locally
+## Run the app
 
-On Windows with Python 3.13, run these commands from the project directory.
+7Run the app: https://project-ontology-hope.streamlit.app/  and see the **Ontology graph**, click on a vertex to get the assocatied data on the right, click on   **Risk or Trading** to highlight projections and show each agent’s view. See the agents outputs by clicking on  **Risk or Trading** on the top and simulate a periode or an investment amount.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m streamlit run app.py --server.address=127.0.0.1
-```
-
-Open [the local app](http://127.0.0.1:8501). For optional local Qwen on Windows x64, run `.\.venv\Scripts\python -m ivv_graph.local_model` once.
 
