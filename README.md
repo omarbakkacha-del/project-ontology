@@ -1,10 +1,52 @@
 # IVV investment graph
 
-Explore IVV’s 31 December 2025 holdings and run two deterministic agents against the same graph. The frozen archive contains 507 positions. Apple, Microsoft and NVIDIA have the daily observations used by the agents.
+In what follows we study the IVV fund https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf, IVV’s 31 December 2025 holdings snapshot contains 507 positions and was filed on 25 February 2026. Two agents analyze Apple (AAPL), Microsoft (MSFT), and NVIDIA (NVDA) using this snapshot and 250 trading days of historical data.
+
+## Ontology and taxonomies
+
+The ontology has 29 objects and 54 generating arrows. The three taxonomies encode subtype inclusions, such as **CommonEquity → EquitySecurity**.
+
+- **Securities and instruments** — CoveredEquity, CommonEquity, EquitySecurity, ShortTermFundShare, Security, EquityIndexFuture, Derivative, FinancialInstrument.
+- **Risk factors** — MarketExcessFactor, SizeFactor, ValueFactor, EquityRiskFactor, RiskFactor.
+- **Macro indicators** — US10YearTreasuryYield, InterestRateIndicator, MacroIndicatorKind.
+- **Portfolio, observations, and values** — Fund, Company, HoldingsSnapshot, Position, CoveredPosition, PriceObservation, StockReturnObservation, FactorObservation, RiskFreeObservation, YieldObservation, Date, Number, Text.
+
+## From files to graph
+
+`load_data_functor()` constructs $D\colon\mathcal O\to\mathbf{FinSet}$ from the frozen archive. It maps each object to a finite set and each arrow to a function. For example, $D(\mathrm{instrument})$ maps each of the 507 positions to its instrument. The graph retains the source rows. [Data archive](data/IVV-2025.zip) · [Data functor](ivv_graph/schema/data_functor.py)
+
+| Source | Files in the archive | Data |
+|---|---|---|
+| SEC Form N-PORT | `ivv_all_positions.csv`, `ivv_selected_positions.csv`, original XML | Holdings, weights, reference prices derived from filed values, futures identifier |
+| Yahoo Finance | `stock_prices.csv` | Daily prices, dividends, volume, and returns derived from adjusted closes |
+| Kenneth French Data Library | `us_daily_factors.csv` | Daily market, size, value, and risk-free returns in decimal units |
+| FRED | `treasury_10y.csv` | DGS10, the US 10-year Treasury yield in annual percent |
+
+`daily_analysis.csv` joins the daily series by stock and date. `source_manifest.csv` records each raw file’s URL, retrieval time, and checksum.
+
+## Agents and calculations
+
+**Risk.** Its view combines year-end IVV weights with stock returns, risk-free returns, factor returns, and Treasury observations. On shared dates in the selected window, it fits one regression per stock by ordinary least squares.
+
+$$
+r_{i,t}-RF_t=\alpha_i+\beta_{i,M}(Mkt-RF)_t+\beta_{i,S}SMB_t+\beta_{i,V}HML_t+\varepsilon_{i,t}.
+$$
+
+- Daily total return $r_{i,t}$ is the ratio of consecutive adjusted closes minus one. Subtract the daily risk-free return $RF_t$ to get excess return.
+- $\alpha_i$ is the fitted daily excess return when all factors are zero. The betas measure sensitivity to market excess return, small minus big (size), and high minus low book-to-market (value), holding the other factors fixed.
+- $w_i$ is the filed percentage of IVV net assets divided by 100. Summing these weights gives the three stocks’ share of IVV. Each $w_i\beta_{i,k}$ contributes to IVV’s exposure to factor $k$. Their sum is the covered stocks’ combined contribution. The latest observed 10-year yield provides context.
+
+**Trading.** Its view contains the three holdings, their IVV weights, and snapshot prices. For budget $B$, the basket weight $u_i=w_i/\sum_j w_j$ gives each stock a target of $Bu_i$ dollars. Reference price $p_i$ is filed USD position value divided by shares held. The simulation buys $q_i=\lfloor Bu_i/p_i\rfloor$ whole shares at zero fees. Each allocation costs $q_i p_i$, total invested is $\sum_i q_i p_i$, and the remaining budget stays in cash.
+
+In the app, **Ontology → Highlight projection → Risk or Trading** shows each agent’s view. Click an object for records or an arrow for input/output pairs. [Full ontology PDF](docs/IVV-2025-ontology.pdf)
+
+## Optional LLM explanations
+
+**Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose local Qwen or a provider API key in **Model settings**. Codex assisted with implementation and testing.
 
 ## Run locally
 
-From the project directory on Windows with Python 3.13:
+On Windows with Python 3.13, run these commands from the project directory.
 
 ```powershell
 python -m venv .venv
@@ -12,22 +54,5 @@ python -m venv .venv
 .\.venv\Scripts\python -m streamlit run app.py --server.address=127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8501). Run the tests with ` .\.venv\Scripts\python -m unittest discover -s tests `.
+Open [the local app](http://127.0.0.1:8501). For optional local Qwen on Windows x64, run `.\.venv\Scripts\python -m ivv_graph.local_model` once.
 
-## Review the demo
-
-- **Ontology** — rotate the graph and click an object to inspect its data. Click an arrow for its input/output pairs and the source records. The selector provides the same access by keyboard. Add identities or composites, or highlight either agent’s projection.
-- **Risk** — choose a window in 2025. The agent fits daily excess returns to the market, size and value factors on common dates and multiplies each beta by its year-end IVV weight.
-- **Trading** — enter a dollar budget to simulate whole-share purchases using weights normalized across the three holdings. At $10,000 the simulation spends $9,894.04 and retains $105.96.
-
-The SEC filing became public on 25 February 2026. The demo uses a frozen historical snapshot, zero simulated fees, and a single vintage of market data. Live prices, order execution and estimates for the entire fund are outside the demo’s scope.
-
-## Optional explanations
-
-On Windows x64, run `.\.venv\Scripts\python -m ivv_graph.local_model` once to download and verify Qwen2.5 0.5B Instruct (491 MB) and the llama.cpp CPU runtime (26 MB). The app starts the model on loopback on demand. Downloaded files are stored under the Git-ignored `.local/` directory. [Model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b13045)
-
-In **Model settings**, select Local Qwen, Groq or OpenRouter. For a personal provider, enter its model ID and your API key. A local review can also use a custom Chat Completions base URL, such as a self-hosted model. Keys entered in the UI belong to that browser session; the selected provider receives the report only when you click **Generate explanation**. Remote providers apply their own plans and quotas.
-
-For Streamlit Community Cloud, the entry point is `app.py`. A deployment owner may set `GROQ_API_KEY` in app secrets for the default Groq model or configure an additional provider with `IVV_LLM_BASE_URL`. Keep keys and local weights outside Git.
-
-**AI use.** Codex helped implement and test the project. The language model chooses one finding for each covered stock. Risk explanations use the factor selected in the chart. Trading explanations show each stock’s basket weight, whole-share count and cost. Python supplies the figures from the active report and retains the source rows.
