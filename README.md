@@ -1,10 +1,12 @@
 # IVV investment graph
 
-In what follows we study the IVV fund https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf, IVV’s 31 December 2025 holdings snapshot contains 507 positions and was filed on 25 February 2026. Two agents analyze Apple (AAPL), Microsoft (MSFT), and NVIDIA (NVDA) using this snapshot and 250 trading days of historical data.
+We study the iShares Core S&P 500 ETF (IVV) https://www.ishares.com/us/products/239726/ishares-core-s-p-500-etf using its holdings snapshot as of **31 December 2025**, filed on 25 February 2026. The snapshot records all 507 positions. Our analysis focuses on **Apple (AAPL), Microsoft (MSFT), and NVIDIA (NVDA)**. For these three positions we also have daily market data for 250 trading days in 2025.
+
+We use one ontology and three taxonomies to describe the holdings and observations. A data functor populates the knowledge graph from the source files. Each agent queries its own view of the graph. The risk agent estimates factor exposures, and the trading agent simulates purchases for a given budget.
 
 ## Ontology and taxonomies
 
-The ontology has 29 objects and 54 generating arrows. The three taxonomies encode subtype inclusions, such as **CommonEquity → EquitySecurity**.
+The ontology has 29 objects and 54 generating arrows. The three taxonomies encode subtype inclusions.
 
 - **Securities and instruments** — CoveredEquity, CommonEquity, EquitySecurity, ShortTermFundShare, Security, EquityIndexFuture, Derivative, FinancialInstrument.
 - **Risk factors** — MarketExcessFactor, SizeFactor, ValueFactor, EquityRiskFactor, RiskFactor.
@@ -42,7 +44,7 @@ In the app, **Ontology → Highlight projection → Risk or Trading** shows each
 
 ## Optional LLM explanations
 
-**Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose local Qwen or a provider API key in **Model settings**. Codex assisted with implementation and testing.
+**Generate explanation** sends the completed report’s figures and candidate findings to the selected model. It picks one finding per stock. Python validates the choices and displays all three using the agent’s figures. Risk findings follow the selected factor. Choose  a provider API key in **Model settings**. Codex assisted with implementation and testing.
 
 ## Run locally
 
