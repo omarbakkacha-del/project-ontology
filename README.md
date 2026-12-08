@@ -51,6 +51,6 @@ $$
 
 ## Run the app
 
-7Run the app: https://project-ontology-hope.streamlit.app/  and see the **Ontology graph**, click on a vertex to get the assocatied data on the right, click on   **Risk or Trading** to highlight projections and show each agent’s view. See the agents outputs by clicking on  **Risk or Trading** on the top and simulate a periode or an investment amount.
+Run the app: https://project-ontology-hope.streamlit.app/  and see the **Ontology graph**, click on a vertex to get the associated data on the right, click on   **Risk or Trading** to highlight projections and show each agent’s view. See the agents outputs by clicking on  **Risk or Trading** on the top and simulate a period or an investment amount.
 
 
