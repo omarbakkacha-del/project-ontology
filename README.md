@@ -15,7 +15,7 @@ The ontology has 29 objects and 54 generating arrows. The three taxonomies encod
 - **Macro indicators** — US10YearTreasuryYield, InterestRateIndicator, MacroIndicatorKind.
 - **Portfolio, observations, and values** — Fund, Company, HoldingsSnapshot, Position, CoveredPosition, PriceObservation, StockReturnObservation, FactorObservation, RiskFreeObservation, YieldObservation, Date, Number, Text.
 
-see [Ontology structure](docs/IVV-2025-ontology-graph.png) ,[Ontology](ivv_graph/schema/ontology.py)
+The full description of the ontology is in [Ontology structure](docs/IVV-2025-ontology-graph.png) and [Ontology code](ivv_graph/schema/ontology.py)
 
 ## From files to graph
 
